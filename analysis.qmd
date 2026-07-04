@@ -1,0 +1,41 @@
+---
+title: "Recruits"
+author: "Henry Yang"
+format: html
+execute:
+  echo: false
+---
+
+```{r}
+#| message: false
+library(tidyverse)
+library(primer.tutorials)
+library(tidymodels)
+library(broom)
+library(marginaleffects)
+```
+
+```{r}
+#| cache: true
+fit_recruits <- linear_reg() |>
+  set_engine("lm") |>
+  fit(height ~ sex, data = recruits)
+```
+
+```{r}
+plot_predictions(fit_recruits, condition = "sex", draw = FALSE) |>
+  ggplot(aes(x = sex, y = estimate)) +
+  geom_pointrange(aes(ymin = conf.low, ymax = conf.high)) +
+  labs(
+    title = "Forecast Height for USMC Recruits",
+    subtitle = "Male recruits are expected to be about 9 cm taller",
+    x = "Sex",
+    y = "Expected Height (cm)",
+    caption = "Source: 50-row sample from NHANES via primer.tutorials::recruits"
+  ) +
+  theme_minimal()
+```
+
+## Summary
+
+This data science research was focused around finding the average height of the next batch of USMC recruits based on sex. The Data comes from the National Health and Nutrition Examination Survey (NHANES), and we are trying to answer the question: what is the average height of male and female USMC recruits? One potential weakness of this model will be the imbalance between the data we have between each gender: there are a lot of male observations compared to female. We modeled the average recruit height, in centimeters, as a linear function of sex. One measure of uncertainty about this model is the confidence interval of average female recruit heights because of the limited female observations. We estimated that the average male and female USMC recruit will be 175 and 166 cm tall, respectively. The estimates of height might be wrong due to the limited data we had, and the confidence interval may actually be greater than expected.
